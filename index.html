@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamza Life OS</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0f0f0f;
+  color:white;
+  display:flex;
+}
+
+.sidebar{
+  width:200px;
+  background:#111;
+  padding:15px;
+  height:100vh;
+  position:fixed;
+}
+
+.sidebar h2{
+  color:#00ff99;
+}
+
+.sidebar button{
+  display:block;
+  width:100%;
+  margin:8px 0;
+  padding:8px;
+  background:#222;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+.content{
+  margin-left:220px;
+  padding:20px;
+  width:100%;
+}
+
+.section{
+  display:none;
+}
+
+.active{
+  display:block;
+}
+
+input, button{
+  padding:6px;
+  margin:5px 0;
+}
+
+.progress{
+  height:10px;
+  background:#333;
+  border-radius:5px;
+  overflow:hidden;
+}
+
+.bar{
+  height:10px;
+  background:#00ff99;
+  width:0%;
+}
+
+.light{
+  background:white;
+  color:black;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>Life OS</h2>
+<button onclick="show('planner')">📅 Planner</button>
+<button onclick="show('tasks')">📝 Tasks</button>
+<button onclick="show('workout')">💪 Workout</button>
+<button onclick="show('goals')">🎯 Goals</button>
+<button onclick="show('habits')">🔥 Habits</button>
+<button onclick="show('study')">⏰ Study</button>
+<button onclick="toggleMode()">🌙 Toggle Mode</button>
+</div>
+
+<div class="content">
+
+<div id="planner" class="section active">
+<h2>Daily Planner</h2>
+<input id="planInput" placeholder="Add plan with time">
+<button onclick="addItem('planInput','planList')">Add</button>
+<ul id="planList"></ul>
+</div>
+
+<div id="tasks" class="section">
+<h2>Tasks</h2>
+<input id="taskInput" placeholder="New task">
+<button onclick="addItem('taskInput','taskList')">Add</button>
+<ul id="taskList"></ul>
+</div>
+
+<div id="workout" class="section">
+<h2>Workout Tracker</h2>
+<input id="workoutInput" placeholder="Exercise - Sets x Reps">
+<button onclick="addItem('workoutInput','workoutList')">Add</button>
+<ul id="workoutList"></ul>
+</div>
+
+<div id="goals" class="section">
+<h2>Goals</h2>
+<input id="goalInput" placeholder="Goal name">
+<input id="goalProgress" type="number" placeholder="Progress %">
+<button onclick="addGoal()">Add</button>
+<div id="goalList"></div>
+</div>
+
+<div id="habits" class="section">
+<h2>Habit Tracker</h2>
+<input id="habitInput" placeholder="New habit">
+<button onclick="addHabit()">Add</button>
+<ul id="habitList"></ul>
+</div>
+
+<div id="study" class="section">
+<h2>Pomodoro Timer</h2>
+<h3 id="timer">25:00</h3>
+<button onclick="startTimer()">Start</button>
+<button onclick="resetTimer()">Reset</button>
+</div>
+
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function addItem(inputId,listId){
+  let input=document.getElementById(inputId);
+  if(!input.value)return;
+  let li=document.createElement('li');
+  li.textContent=input.value;
+  li.onclick=function(){this.remove();save();}
+  document.getElementById(listId).appendChild(li);
+  input.value="";
+  save();
+}
+
+function addGoal(){
+  let name=document.getElementById('goalInput').value;
+  let progress=document.getElementById('goalProgress').value;
+  if(!name||!progress)return;
+  let div=document.createElement('div');
+  div.innerHTML=`<p>${name}</p>
+  <div class="progress"><div class="bar" style="width:${progress}%"></div></div>`;
+  document.getElementById('goalList').appendChild(div);
+  save();
+}
+
+function addHabit(){
+  let input=document.getElementById('habitInput');
+  if(!input.value)return;
+  let li=document.createElement('li');
+  li.innerHTML=input.value+" 🔥 0";
+  li.onclick=function(){
+    let count=parseInt(this.textContent.split("🔥")[1])||0;
+    count++;
+    this.innerHTML=input.value+" 🔥 "+count;
+    save();
+  }
+  document.getElementById('habitList').appendChild(li);
+  input.value="";
+  save();
+}
+
+let time=1500;
+let timerInterval;
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    if(time<=0){clearInterval(timerInterval);alert("Time's up!");return;}
+    time--;
+    let m=Math.floor(time/60);
+    let s=time%60;
+    document.getElementById('timer').textContent=
+    (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  },1000);
+}
+
+function resetTimer(){
+  clearInterval(timerInterval);
+  time=1500;
+  document.getElementById('timer').textContent="25:00";
+}
+
+function toggleMode(){
+  document.body.classList.toggle('light');
+}
+
+function save(){
+  localStorage.setItem("lifeOS",document.body.innerHTML);
+}
+
+function load(){
+  let data=localStorage.getItem("lifeOS");
+  if(data) document.body.innerHTML=data;
+}
+load();
+</script>
+
+</body>
+</html>
